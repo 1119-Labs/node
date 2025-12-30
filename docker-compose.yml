@@ -6,16 +6,22 @@ services:
     build: .
     ports:
       - "4000-4010:4000-4010"
+      - 3001:3001
     volumes:
-      - hl-data:/home/hluser/hl/data
+      - ../hl-data:/home/hluser/hl/data
+    entrypoint: ["/home/hluser/hl-visor", "run-non-validator"]
+    command:   ["--batch-by-block", "--write-fills", "--write-order-statuses", "--write-raw-book-diffs", "--write-hip3-oracle-updates", "--write-system-and-core-writer-actions","--write-misc-events", "--replica-cmds-style", "--serve-evm-rpc", "--serve-info"]
+    networks:
+      - hyper
 
   pruner:
     restart: unless-stopped
     build: ./pruner
     volumes:
-      - hl-data:/home/hluser/hl/data
-
-
-volumes:
-  hl-data:
-    driver: local
+      - ../hl-data:/home/hluser/hl/data
+    networks: 
+      - hyper
+networks:
+  hyper:
+    name: hyper
+    driver: bridge
